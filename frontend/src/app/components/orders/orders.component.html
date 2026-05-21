@@ -1,0 +1,26 @@
+<div class="fade-in px-4 py-6 max-w-5xl mx-auto">
+  <h2 class="font-display text-2xl font-bold mb-6">Your Orders</h2>
+
+  <ng-container *ngIf="svc.orders().length > 0; else empty">
+    <div class="space-y-3">
+      <div *ngFor="let o of svc.orders().slice().reverse()"
+        class="bg-tea-surface rounded-xl p-4 border border-tea-muted/20 flex items-center justify-between">
+        <div>
+          <p class="font-medium text-sm">{{ o.item_name }}</p>
+          <p class="text-xs text-tea-muted">Table {{ o.table_number }} · ${{ o.item_price.toFixed(2) }}</p>
+        </div>
+        <span class="text-xs font-medium capitalize flex items-center gap-1" [ngClass]="statusColor(o.status)">
+          <span class="w-1.5 h-1.5 rounded-full bg-current pulse-dot"></span>
+          {{ o.status }}
+        </span>
+      </div>
+    </div>
+  </ng-container>
+
+  <ng-template #empty>
+    <div class="text-center py-16 text-tea-muted">
+      <i data-lucide="package" style="width:48px;height:48px;" class="mx-auto mb-3 opacity-50"></i>
+      <p>No orders yet</p>
+    </div>
+  </ng-template>
+</div>

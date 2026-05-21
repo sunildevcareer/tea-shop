@@ -1,0 +1,135 @@
+<!-- Order Placed Confirmation -->
+<div *ngIf="orderPlaced" class="fade-in min-h-screen flex flex-col items-center justify-center px-4 text-center">
+  <div class="text-6xl mb-6">🍵</div>
+  <h2 class="font-display text-3xl font-bold mb-3 text-tea-accent">Order Placed!</h2>
+  <p class="text-tea-muted mb-2">Your order for <span class="text-tea-text font-medium">Table {{ tableId }}</span> is being prepared.</p>
+  <p class="text-tea-muted text-sm mb-8">Sit back and relax — we'll bring it to you shortly.</p>
+  <button (click)="orderPlaced = false"
+    class="bg-tea-accent text-tea-bg font-semibold px-8 py-3 rounded-full hover:bg-[#c8956c]/90 transition text-sm">
+    Order More
+  </button>
+</div>
+
+<!-- Menu Page -->
+<div *ngIf="!orderPlaced" class="min-h-screen pb-32">
+
+  <!-- Header -->
+  <div class="sticky top-0 z-40 bg-tea-bg/95 backdrop-blur border-b border-tea-muted/20 px-4 py-4">
+    <div class="max-w-2xl mx-auto flex items-center justify-between">
+      <div>
+        <h1 class="font-display text-xl font-bold text-tea-accent">茶 Leaf &amp; Bloom</h1>
+        <p class="text-xs text-tea-muted">Table {{ tableId }}</p>
+      </div>
+      <!-- Cart button -->
+      <button (click)="showCart = true"
+        class="relative bg-tea-accent text-tea-bg px-4 py-2 rounded-full text-sm font-semibold flex items-center gap-2 hover:bg-[#c8956c]/90 transition">
+        🛒 Cart
+        <span *ngIf="svc.cartCount() > 0"
+          class="absolute -top-1.5 -right-1.5 bg-tea-bg text-tea-accent text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center border border-tea-accent">
+          {{ svc.cartCount() }}
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <div class="max-w-2xl mx-auto px-4 py-6">
+    <!-- Category Tabs -->
+    <div class="flex gap-4 mb-6 border-b border-tea-muted/20">
+      <button *ngFor="let cat of categories"
+        (click)="activeCategory = cat"
+        [class.tab-active]="activeCategory === cat"
+        [class.text-tea-muted]="activeCategory !== cat"
+        class="pb-2 text-sm font-medium capitalize hover:text-tea-text transition">
+        {{ cat === 'all' ? 'All' : cat === 'tea' ? 'Teas' : cat === 'snack' ? 'Snacks' : 'Combos' }}
+      </button>
+    </div>
+
+    <!-- Menu Grid -->
+    <div class="grid grid-cols-2 gap-4">
+      <div *ngFor="let item of filteredItems"
+        class="menu-card bg-tea-surface rounded-xl p-4 border border-tea-muted/20 hover:border-[#c8956c]/40 hover:shadow-lg">
+        <div class="text-4xl mb-3">{{ item.emoji }}</div>
+        <h3 class="font-medium text-sm mb-1">{{ item.name }}</h3>
+        <p class="text-tea-accent font-semibold text-sm mb-3">${{ item.price.toFixed(2) }}</p>
+
+        <!-- Qty controls -->
+        <div *ngIf="cartQty(item.id) === 0; else qtyControls">
+          <button (click)="svc.addToCart(item)"
+            class="w-full bg-[#c8956c]/10 text-tea-accent text-xs font-medium py-2 rounded-lg hover:bg-[#c8956c]/20 transition flex items-center justify-center gap-1">
+            ＋ Add
+          </button>
+        </div>
+        <ng-template #qtyControls>
+          <div class="flex items-center justify-between bg-tea-bg rounded-lg px-2 py-1">
+            <button (click)="svc.removeFromCart(item.id)"
+              class="text-tea-accent font-bold text-lg w-7 h-7 flex items-center justify-center hover:bg-tea-surface rounded transition">−</button>
+            <span class="text-sm font-semibold text-tea-accent">{{ cartQty(item.id) }}</span>
+            <button (click)="svc.addToCart(item)"
+              class="text-tea-accent font-bold text-lg w-7 h-7 flex items-center justify-center hover:bg-tea-surface rounded transition">＋</button>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Place Order bar (shows when cart has items) -->
+  <div *ngIf="svc.cartCount() > 0 && !showCart"
+    class="fixed bottom-0 left-0 right-0 z-40 px-4 pb-6 pt-3 bg-gradient-to-t from-tea-bg to-transparent">
+    <div class="max-w-2xl mx-auto">
+      <button (click)="showCart = true"
+        class="w-full bg-tea-accent text-tea-bg font-semibold py-4 rounded-2xl flex items-center justify-between px-6 hover:bg-[#c8956c]/90 transition shadow-xl">
+        <span class="bg-tea-bg/20 text-tea-bg text-xs font-bold px-2 py-1 rounded-full">{{ svc.cartCount() }} items</span>
+        <span>View Cart</span>
+        <span class="font-bold">${{ svc.cartTotal().toFixed(2) }}</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Cart Drawer -->
+<div *ngIf="showCart" class="fixed inset-0 z-50 flex flex-col justify-end">
+  <!-- Backdrop -->
+  <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" (click)="showCart = false"></div>
+
+  <!-- Sheet -->
+  <div class="relative bg-tea-surface rounded-t-3xl px-4 pt-5 pb-8 max-h-[85vh] overflow-y-auto fade-in">
+    <div class="w-10 h-1 bg-tea-muted/40 rounded-full mx-auto mb-5"></div>
+    <div class="flex items-center justify-between mb-5">
+      <h3 class="font-display text-xl font-bold">Your Cart</h3>
+      <span class="text-xs text-tea-muted">Table {{ tableId }}</span>
+    </div>
+
+    <!-- Cart items -->
+    <div class="space-y-3 mb-6">
+      <div *ngFor="let c of svc.cart()"
+        class="flex items-center justify-between bg-tea-bg rounded-xl px-4 py-3">
+        <div class="flex items-center gap-3">
+          <span class="text-2xl">{{ c.item.emoji }}</span>
+          <div>
+            <p class="text-sm font-medium">{{ c.item.name }}</p>
+            <p class="text-xs text-tea-muted">${{ c.item.price.toFixed(2) }} each</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button (click)="svc.removeFromCart(c.item.id)"
+            class="text-tea-accent font-bold text-lg w-7 h-7 flex items-center justify-center hover:bg-tea-surface rounded transition">−</button>
+          <span class="text-sm font-semibold w-4 text-center">{{ c.quantity }}</span>
+          <button (click)="svc.addToCart(c.item)"
+            class="text-tea-accent font-bold text-lg w-7 h-7 flex items-center justify-center hover:bg-tea-surface rounded transition">＋</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Total -->
+    <div class="flex items-center justify-between border-t border-tea-muted/20 pt-4 mb-6">
+      <span class="font-semibold">Total</span>
+      <span class="font-bold text-tea-accent text-lg">${{ svc.cartTotal().toFixed(2) }}</span>
+    </div>
+
+    <!-- Place Order -->
+    <button (click)="placeOrder()"
+      class="w-full bg-tea-accent text-tea-bg font-bold py-4 rounded-2xl hover:bg-[#c8956c]/90 transition text-base shadow-lg">
+      Place Order 🍵
+    </button>
+  </div>
+</div>

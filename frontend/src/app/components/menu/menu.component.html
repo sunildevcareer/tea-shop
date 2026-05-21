@@ -1,0 +1,38 @@
+<div class="fade-in px-4 py-6 max-w-5xl mx-auto">
+  <!-- Header -->
+  <div class="flex items-center justify-between mb-6">
+    <h2 class="font-display text-2xl font-bold">Our Menu</h2>
+    <div class="flex items-center gap-2 bg-tea-surface rounded-full px-3 py-1.5 border border-tea-muted/20">
+      <label class="text-xs text-tea-muted">Table:</label>
+      <input [(ngModel)]="tableNumber" type="text"
+        class="w-8 bg-transparent text-center text-sm focus:outline-none text-tea-text">
+    </div>
+  </div>
+
+  <!-- Category Tabs -->
+  <div class="flex gap-4 mb-6 border-b border-tea-muted/20">
+    <button *ngFor="let cat of categories"
+      (click)="setCategory(cat)"
+      [class.tab-active]="activeCategory === cat"
+      [class.text-tea-muted]="activeCategory !== cat"
+      class="pb-2 text-sm font-medium capitalize hover:text-tea-text transition">
+      {{ cat === 'all' ? 'All' : cat === 'tea' ? 'Teas' : cat === 'snack' ? 'Snacks' : 'Combos' }}
+    </button>
+  </div>
+
+  <!-- Grid -->
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+    <div *ngFor="let item of filteredItems"
+      class="menu-card bg-tea-surface rounded-xl p-4 border border-tea-muted/20 cursor-pointer hover:border-[#c8956c]/40 hover:shadow-lg">
+      <div class="text-4xl mb-3">{{ item.emoji }}</div>
+      <h3 class="font-medium text-sm mb-1">{{ item.name }}</h3>
+      <p class="text-tea-accent font-semibold text-sm">${{ item.price.toFixed(2) }}</p>
+      <button (click)="addItem(item)"
+        [disabled]="addingId === item.id"
+        [style.opacity]="addingId === item.id ? '0.5' : '1'"
+        class="mt-3 w-full bg-[#c8956c]/10 text-tea-accent text-xs font-medium py-2 rounded-lg hover:bg-[#c8956c]/20 transition flex items-center justify-center gap-1">
+        <i data-lucide="plus" style="width:12px;height:12px;"></i> Add
+      </button>
+    </div>
+  </div>
+</div>

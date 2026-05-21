@@ -1,0 +1,30 @@
+<div class="min-h-screen w-full">
+  <!-- Nav — hidden on customer order page -->
+  <nav *ngIf="!isCustomerPage"
+    class="sticky top-0 z-50 bg-tea-bg/95 backdrop-blur border-b border-tea-muted/20 px-4 py-3">
+    <div class="max-w-5xl mx-auto flex items-center justify-between">
+      <a routerLink="/" class="font-display text-xl font-bold text-tea-accent cursor-pointer">茶 Leaf &amp; Bloom</a>
+      <div class="flex gap-2">
+        <a routerLink="/menu"
+          class="px-3 py-1.5 text-sm rounded-full hover:bg-tea-surface transition"
+          routerLinkActive="bg-tea-surface">Menu</a>
+        <a routerLink="/orders"
+          class="px-3 py-1.5 text-sm rounded-full hover:bg-tea-surface transition"
+          routerLinkActive="bg-tea-surface">Orders</a>
+        <a routerLink="/admin"
+          class="px-3 py-1.5 text-sm rounded-full hover:bg-tea-surface transition flex items-center gap-1"
+          routerLinkActive="bg-tea-surface">
+          ⚙️ Admin
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <router-outlet></router-outlet>
+
+  <!-- Toast -->
+  <div *ngIf="svc.toast()"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-tea-accent text-tea-bg px-6 py-3 rounded-full text-sm font-medium shadow-lg z-50 transition-all">
+    {{ svc.toast() }}
+  </div>
+</div>

@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tea House Orders</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&amp;family=DM+Sans:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            tea: { bg: '#1a1410', surface: '#2a2218', text: '#f5ede4', accent: '#c8956c', muted: '#7a6b5d' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .font-display { font-family: 'Playfair Display', serif; }
+    .font-body { font-family: 'DM Sans', sans-serif; }
+    .menu-card:hover { transform: translateY(-4px); }
+    .menu-card { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+    .tab-active { border-bottom: 2px solid #c8956c; color: #c8956c; }
+    .fade-in { animation: fadeIn 0.4s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .pulse-dot { animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full bg-tea-bg text-tea-text font-body">
+  <div id="app" class="h-full w-full overflow-auto"><!-- Navigation -->
+   <nav class="sticky top-0 z-50 bg-tea-bg/95 backdrop-blur border-b border-tea-muted/20 px-4 py-3">
+    <div class="max-w-5xl mx-auto flex items-center justify-between">
+     <h1 id="nav-title" class="font-display text-xl font-bold text-tea-accent">茶 Leaf &amp; Bloom</h1>
+     <div class="flex gap-2"><button onclick="showView('menu')" class="px-3 py-1.5 text-sm rounded-full hover:bg-tea-surface transition" id="btn-menu">Menu</button> <button onclick="showView('orders')" class="px-3 py-1.5 text-sm rounded-full hover:bg-tea-surface transition" id="btn-orders">Orders</button> <button onclick="showView('admin')" class="px-3 py-1.5 text-sm rounded-full hover:bg-tea-surface transition flex items-center gap-1" id="btn-admin"> <i data-lucide="settings" style="width:14px;height:14px;"></i> Admin </button>
+     </div>
+    </div>
+   </nav><!-- HERO VIEW -->
+   <div id="view-hero" class="fade-in">
+    <section class="relative px-4 py-16 text-center max-w-3xl mx-auto">
+     <div class="mb-8">
+      <div class="w-24 h-24 mx-auto mb-6 rounded-full bg-gradient-to-br from-tea-accent/30 to-tea-accent/10 flex items-center justify-center text-4xl">
+       🍵
+      </div>
+      <h2 id="hero-title" class="font-display text-4xl md:text-5xl font-bold mb-3">Leaf &amp; Bloom</h2>
+      <p id="hero-tagline" class="text-tea-muted text-lg">Artisan teas crafted with care</p>
+     </div>
+     <div class="bg-tea-surface rounded-2xl p-8 border border-tea-muted/20 mb-8">
+      <div class="w-40 h-40 mx-auto bg-tea-text/10 rounded-xl flex items-center justify-center mb-4 border-2 border-dashed border-tea-muted/40"><i data-lucide="qr-code" style="width:64px;height:64px;" class="text-tea-muted"></i>
+      </div>
+      <p class="text-tea-muted text-sm mb-4">Scan the QR code at your table to order</p><button onclick="showView('menu')" class="bg-tea-accent text-tea-bg font-semibold px-8 py-3 rounded-full hover:bg-tea-accent/90 transition text-sm"> Browse Menu → </button>
+     </div>
+     <div class="flex justify-center gap-6 text-sm text-tea-muted"><span class="flex items-center gap-1"><i data-lucide="leaf" style="width:14px;height:14px;"></i> Organic</span> <span class="flex items-center gap-1"><i data-lucide="clock" style="width:14px;height:14px;"></i> Fast Service</span> <span class="flex items-center gap-1"><i data-lucide="heart" style="width:14px;height:14px;"></i> Made Fresh</span>
+     </div>
+    </section>
+   </div><!-- MENU VIEW -->
+   <div id="view-menu" class="hidden fade-in px-4 py-6 max-w-5xl mx-auto">
+    <div class="flex items-center justify-between mb-6">
+     <h2 class="font-display text-2xl font-bold">Our Menu</h2>
+     <div class="flex items-center gap-2 bg-tea-surface rounded-full px-3 py-1.5 border border-tea-muted/20"><label class="text-xs text-tea-muted">Table:</label> <input id="table-input" type="text" value="1" class="w-8 bg-transparent text-center text-sm focus:outline-none text-tea-text">
+     </div>
+    </div><!-- Category Tabs -->
+    <div class="flex gap-4 mb-6 border-b border-tea-muted/20 pb-0"><button onclick="filterCategory('all')" class="pb-2 text-sm font-medium tab-active" id="tab-all">All</button> <button onclick="filterCategory('tea')" class="pb-2 text-sm font-medium text-tea-muted hover:text-tea-text transition" id="tab-tea">Teas</button> <button onclick="filterCategory('snack')" class="pb-2 text-sm font-medium text-tea-muted hover:text-tea-text transition" id="tab-snack">Snacks</button> <button onclick="filterCategory('combo')" class="pb-2 text-sm font-medium text-tea-muted hover:text-tea-text transition" id="tab-combo">Combos</button>
+    </div><!-- Menu Grid -->
+    <div id="menu-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+   </div><!-- ORDERS VIEW -->
+   <div id="view-orders" class="hidden fade-in px-4 py-6 max-w-5xl mx-auto">
+    <h2 class="font-display text-2xl font-bold mb-6">Your Orders</h2>
+    <div id="orders-list" class="space-y-3"></div>
+    <div id="orders-empty" class="text-center py-16 text-tea-muted"><i data-lucide="package" style="width:48px;height:48px;" class="mx-auto mb-3 opacity-50"></i>
+     <p>No orders yet</p>
+    </div>
+   </div><!-- ADMIN VIEW -->
+   <div id="view-admin" class="hidden fade-in px-4 py-6 max-w-5xl mx-auto">
+    <h2 class="font-display text-2xl font-bold mb-6">Admin Dashboard</h2>
+    <div class="grid md:grid-cols-3 gap-4 mb-8" id="admin-stats">
+     <div class="bg-tea-surface rounded-xl p-4 border border-tea-muted/20">
+      <p class="text-xs text-tea-muted uppercase tracking-wide">Total Orders</p>
+      <p class="text-2xl font-bold mt-1" id="stat-total">0</p>
+     </div>
+     <div class="bg-tea-surface rounded-xl p-4 border border-tea-muted/20">
+      <p class="text-xs text-tea-muted uppercase tracking-wide">Pending</p>
+      <p class="text-2xl font-bold mt-1 text-yellow-400" id="stat-pending">0</p>
+     </div>
+     <div class="bg-tea-surface rounded-xl p-4 border border-tea-muted/20">
+      <p class="text-xs text-tea-muted uppercase tracking-wide">Completed</p>
+      <p class="text-2xl font-bold mt-1 text-green-400" id="stat-completed">0</p>
+     </div>
+    </div>
+    <h3 class="font-semibold mb-3">All Orders</h3>
+    <div id="admin-orders" class="space-y-2"></div>
+    <div id="admin-empty" class="text-center py-10 text-tea-muted">
+     No orders to manage
+    </div>
+   </div><!-- Toast -->
+   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-tea-accent text-tea-bg px-6 py-3 rounded-full text-sm font-medium shadow-lg hidden transition-all z-50"></div>
+  </div>
+  <script>
+const menuItems = [
+  { id: 'm1', name: 'Matcha Latte', price: 5.50, category: 'tea', emoji: '🍵' },
+  { id: 'm2', name: 'Earl Grey', price: 4.00, category: 'tea', emoji: '☕' },
+  { id: 'm3', name: 'Jasmine Pearl', price: 4.50, category: 'tea', emoji: '🌸' },
+  { id: 'm4', name: 'Chai Spice', price: 5.00, category: 'tea', emoji: '🫖' },
+  { id: 'm5', name: 'Mochi Bites', price: 3.50, category: 'snack', emoji: '🍡' },
+  { id: 'm6', name: 'Honey Toast', price: 4.50, category: 'snack', emoji: '🍞' },
+  { id: 'm7', name: 'Sesame Cookie', price: 2.50, category: 'snack', emoji: '🍪' },
+  { id: 'm8', name: 'Matcha + Mochi', price: 7.50, category: 'combo', emoji: '🎁' },
+  { id: 'm9', name: 'Earl + Toast', price: 7.00, category: 'combo', emoji: '🎀' },
+];
+
+let allOrders = [];
+let currentCategory = 'all';
+
+const defaultConfig = {
+  shop_name: 'Leaf & Bloom',
+  tagline: 'Artisan teas crafted with care',
+  background_color: '#1a1410',
+  surface_color: '#2a2218',
+  text_color: '#f5ede4',
+  accent_color: '#c8956c',
+  muted_color: '#7a6b5d',
+  font_family: 'DM Sans'
+};
+
+function applyConfig(config) {
+  document.getElementById('nav-title').textContent = '茶 ' + (config.shop_name || defaultConfig.shop_name);
+  document.getElementById('hero-title').textContent = config.shop_name || defaultConfig.shop_name;
+  document.getElementById('hero-tagline').textContent = config.tagline || defaultConfig.tagline;
+  
+  const r = document.documentElement.style;
+  r.setProperty('--tw-tea-bg', config.background_color || defaultConfig.background_color);
+  document.body.style.backgroundColor = config.background_color || defaultConfig.background_color;
+  document.body.style.color = config.text_color || defaultConfig.text_color;
+  document.body.style.fontFamily = `${config.font_family || defaultConfig.font_family}, sans-serif`;
+}
+
+window.elementSdk.init({
+  defaultConfig,
+  onConfigChange: async (config) => applyConfig(config),
+  mapToCapabilities: (config) => ({
+    recolorables: [
+      { get: () => config.background_color || defaultConfig.background_color, set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+      { get: () => config.surface_color || defaultConfig.surface_color, set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); } },
+      { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+      { get: () => config.accent_color || defaultConfig.accent_color, set: (v) => { config.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); } },
+      { get: () => config.muted_color || defaultConfig.muted_color, set: (v) => { config.muted_color = v; window.elementSdk.setConfig({ muted_color: v }); } },
+    ],
+    borderables: [],
+    fontEditable: { get: () => config.font_family || defaultConfig.font_family, set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); } },
+    fontSizeable: undefined
+  }),
+  mapToEditPanelValues: (config) => new Map([
+    ['shop_name', config.shop_name || defaultConfig.shop_name],
+    ['tagline', config.tagline || defaultConfig.tagline]
+  ])
+});
+
+// Data SDK
+const dataHandler = {
+  onDataChanged(data) {
+    allOrders = data;
+    renderOrders();
+    renderAdmin();
+  }
+};
+
+(async () => {
+  const res = await window.dataSdk.init(dataHandler);
+  if (!res.isOk) console.error('Data SDK init failed');
+})();
+
+// Views
+function showView(view) {
+  ['hero', 'menu', 'orders', 'admin'].forEach(v => {
+    document.getElementById('view-' + v).classList.add('hidden');
+  });
+  if (view === 'menu') {
+    document.getElementById('view-menu').classList.remove('hidden');
+    renderMenu();
+  } else if (view === 'orders') {
+    document.getElementById('view-orders').classList.remove('hidden');
+    renderOrders();
+  } else if (view === 'admin') {
+    document.getElementById('view-admin').classList.remove('hidden');
+    renderAdmin();
+  } else {
+    document.getElementById('view-hero').classList.remove('hidden');
+  }
+  document.getElementById('view-' + (view === 'home' ? 'hero' : view)).classList.remove('hidden');
+  document.getElementById('view-' + (view === 'home' ? 'hero' : view)).classList.add('fade-in');
+}
+
+function filterCategory(cat) {
+  currentCategory = cat;
+  document.querySelectorAll('[id^="tab-"]').forEach(t => { t.classList.remove('tab-active'); t.classList.add('text-tea-muted'); });
+  document.getElementById('tab-' + cat).classList.add('tab-active');
+  document.getElementById('tab-' + cat).classList.remove('text-tea-muted');
+  renderMenu();
+}
+
+function renderMenu() {
+  const grid = document.getElementById('menu-grid');
+  const items = currentCategory === 'all' ? menuItems : menuItems.filter(i => i.category === currentCategory);
+  grid.innerHTML = items.map(item => `
+    <div class="menu-card bg-tea-surface rounded-xl p-4 border border-tea-muted/20 cursor-pointer hover:border-tea-accent/40 hover:shadow-lg hover:shadow-tea-accent/5" onclick="orderItem('${item.id}')">
+      <div class="text-4xl mb-3">${item.emoji}</div>
+      <h3 class="font-medium text-sm mb-1">${item.name}</h3>
+      <p class="text-tea-accent font-semibold text-sm">$${item.price.toFixed(2)}</p>
+      <button class="mt-3 w-full bg-tea-accent/10 text-tea-accent text-xs font-medium py-2 rounded-lg hover:bg-tea-accent/20 transition flex items-center justify-center gap-1">
+        <i data-lucide="plus" style="width:12px;height:12px;"></i> Add
+      </button>
+    </div>
+  `).join('');
+  lucide.createIcons();
+}
+
+async function orderItem(id) {
+  if (allOrders.length >= 999) { showToast('Order limit reached'); return; }
+  const item = menuItems.find(i => i.id === id);
+  const table = document.getElementById('table-input').value || '1';
+  const btn = event.currentTarget;
+  btn.style.opacity = '0.5';
+  btn.style.pointerEvents = 'none';
+  const result = await window.dataSdk.create({
+    item_name: item.name,
+    item_price: item.price,
+    item_category: item.category,
+    quantity: 1,
+    status: 'pending',
+    table_number: table,
+    created_at: new Date().toISOString()
+  });
+  btn.style.opacity = '1';
+  btn.style.pointerEvents = 'auto';
+  if (result.isOk) showToast(`${item.name} added!`);
+  else showToast('Failed to add order');
+}
+
+function renderOrders() {
+  const list = document.getElementById('orders-list');
+  const empty = document.getElementById('orders-empty');
+  if (allOrders.length === 0) { list.innerHTML = ''; empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+  list.innerHTML = allOrders.slice().reverse().map(o => {
+    const statusColor = o.status === 'pending' ? 'text-yellow-400' : o.status === 'preparing' ? 'text-blue-400' : 'text-green-400';
+    return `<div class="bg-tea-surface rounded-xl p-4 border border-tea-muted/20 flex items-center justify-between">
+      <div>
+        <p class="font-medium text-sm">${o.item_name}</p>
+        <p class="text-xs text-tea-muted">Table ${o.table_number} · $${Number(o.item_price).toFixed(2)}</p>
+      </div>
+      <span class="text-xs font-medium ${statusColor} capitalize flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-current pulse-dot"></span>${o.status}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderAdmin() {
+  const total = allOrders.length;
+  const pending = allOrders.filter(o => o.status === 'pending').length;
+  const completed = allOrders.filter(o => o.status === 'completed').length;
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-pending').textContent = pending;
+  document.getElementById('stat-completed').textContent = completed;
+
+  const container = document.getElementById('admin-orders');
+  const empty = document.getElementById('admin-empty');
+  if (total === 0) { container.innerHTML = ''; empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+  container.innerHTML = allOrders.slice().reverse().map(o => `
+    <div class="bg-tea-surface rounded-xl p-4 border border-tea-muted/20 flex items-center justify-between gap-3">
+      <div class="flex-1 min-w-0">
+        <p class="font-medium text-sm truncate">${o.item_name}</p>
+        <p class="text-xs text-tea-muted">Table ${o.table_number} · ${new Date(o.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <select onchange="updateStatus('${o.__backendId}', this.value)" class="bg-tea-bg border border-tea-muted/30 rounded-lg px-2 py-1 text-xs focus:outline-none">
+          <option value="pending" ${o.status==='pending'?'selected':''}>Pending</option>
+          <option value="preparing" ${o.status==='preparing'?'selected':''}>Preparing</option>
+          <option value="completed" ${o.status==='completed'?'selected':''}>Completed</option>
+        </select>
+        <button onclick="deleteOrder('${o.__backendId}')" class="text-red-400/60 hover:text-red-400 transition p-1"><i data-lucide="trash-2" style="width:14px;height:14px;"></i></button>
+      </div>
+    </div>
+  `).join('');
+  lucide.createIcons();
+}
+
+async function updateStatus(id, status) {
+  const order = allOrders.find(o => o.__backendId === id);
+  if (!order) return;
+  const result = await window.dataSdk.update({ ...order, status });
+  if (!result.isOk) showToast('Update failed');
+}
+
+async function deleteOrder(id) {
+  const order = allOrders.find(o => o.__backendId === id);
+  if (!order) return;
+  const result = await window.dataSdk.delete(order);
+  if (!result.isOk) showToast('Delete failed');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  setTimeout(() => t.classList.add('hidden'), 2500);
+}
+
+// Init
+renderMenu();
+lucide.createIcons();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9f8e15a122cf3c01',t:'MTc3ODMwMjIzOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
